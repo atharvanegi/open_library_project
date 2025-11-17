@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.log
+
+# Data files (DO NOT PUSH - too large!)
+data/
+*.txt
+*.gz
+*.dump
+*.sql.backup
+
+# Database dumps
+ol_dump_*.txt
+subset_*.txt
+
+# Performance results
+performance_results.json
+import.log
+import.pid
+
+# OS files
+.DS_Store
+Thumbs.db
+._.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node modules (frontend)
+node_modules/
+build/
+dist/
+
+# Environment files
+.env
+.env.local
+
+# Temp files
+tmp/
+temp/
