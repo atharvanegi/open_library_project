@@ -1,308 +1,217 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
-const API_BASE = 'http://localhost:5001/api';
+const API_BASE = 'http://136.112.125.182:5001/api';
 
-function AuthorTab() {
-  const [activeView, setActiveView] = useState('search');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState([]);
-  const [prolificAuthors, setProlificAuthors] = useState([]);
-  const [collaborativeWorks, setCollaborativeWorks] = useState([]);
-  const [loading, setLoading] = useState(false);
+function AnalyticsTab() {
+  const [analytics, setAnalytics] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const handleSearch = async () => {
-    if (!searchQuery.trim()) return;
-    
+  useEffect(() => {
+    loadAnalytics();
+  }, []);
+
+  const loadAnalytics = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`${API_BASE}/authors/search?q=${encodeURIComponent(searchQuery)}&limit=20`);
-      setSearchResults(response.data.authors || []);
+      const response = await axios.get(`${API_BASE}/analytics/advanced`);
+      setAnalytics(response.data);
     } catch (error) {
-      console.error('Error searching authors:', error);
-      setSearchResults([]);
+      console.error('Error loading analytics:', error);
     }
     setLoading(false);
   };
 
-  const loadProlificAuthors = async () => {
-    setLoading(true);
-    try {
-      const response = await axios.get(`${API_BASE}/authors/prolific?limit=50`);
-      setProlificAuthors(response.data.authors || []);
-    } catch (error) {
-      console.error('Error loading prolific authors:', error);
-    }
-    setLoading(false);
-  };
+  if (loading) {
+    return (
+      <div className="tab-content">
+        <div className="loading">
+          <div className="spinner"></div>
+          <p>Loading analytics...</p>
+        </div>
+      </div>
+    );
+  }
 
-  const loadCollaborativeWorks = async () => {
-    setLoading(true);
-    try {
-      const response = await axios.get(`${API_BASE}/authors/collaborative?limit=50&min_authors=2`);
-      setCollaborativeWorks(response.data.works || []);
-    } catch (error) {
-      console.error('Error loading collaborative works:', error);
-    }
-    setLoading(false);
-  };
+  if (!analytics || !analytics.by_decade || analytics.by_decade.length === 0) {
+    return (
+      <div className="tab-content">
+        <div className="error-message">No analytics data available.</div>
+      </div>
+    );
+  }
 
-  React.useEffect(() => {
-    if (activeView === 'prolific') {
-      loadProlificAuthors();
-    } else if (activeView === 'collaborative') {
-      loadCollaborativeWorks();
-    }
-  }, [activeView]);
+  const maxDecadeCount = Math.max(...analytics.by_decade.map(d => d.count));
 
   return (
     <div className="tab-content">
-      <h2>👥 Author Intelligence</h2>
+      <h2>📊 Analytics Dashboard</h2>
       <p style={{ marginBottom: '1.5rem', color: '#718096' }}>
-        Explore authors, their works, and collaborations
+        Publishing trends from {analytics.year_stats?.total_books?.toLocaleString()} books
       </p>
 
-      <nav className="tab-nav" style={{ marginBottom: '2rem' }}>
-        <button 
-          className={activeView === 'search' ? 'active' : ''}
-          onClick={() => setActiveView('search')}
-          style={{
-            padding: '0.75rem 1.5rem',
-            background: activeView === 'search' ? '#667eea' : '#e2e8f0',
-            color: activeView === 'search' ? 'white' : '#4a5568',
-            border: 'none',
-            borderRadius: '8px',
-            cursor: 'pointer',
-            marginRight: '0.5rem',
-            fontWeight: '600'
-          }}
-        >
-          Search Authors
-        </button>
-        <button 
-          className={activeView === 'prolific' ? 'active' : ''}
-          onClick={() => setActiveView('prolific')}
-          style={{
-            padding: '0.75rem 1.5rem',
-            background: activeView === 'prolific' ? '#667eea' : '#e2e8f0',
-            color: activeView === 'prolific' ? 'white' : '#4a5568',
-            border: 'none',
-            borderRadius: '8px',
-            cursor: 'pointer',
-            marginRight: '0.5rem',
-            fontWeight: '600'
-          }}
-        >
-          Prolific Authors
-        </button>
-        <button 
-          className={activeView === 'collaborative' ? 'active' : ''}
-          onClick={() => setActiveView('collaborative')}
-          style={{
-            padding: '0.75rem 1.5rem',
-            background: activeView === 'collaborative' ? '#667eea' : '#e2e8f0',
-            color: activeView === 'collaborative' ? 'white' : '#4a5568',
-            border: 'none',
-            borderRadius: '8px',
-            cursor: 'pointer',
-            fontWeight: '600'
-          }}
-        >
-          Collaborative Works
-        </button>
-      </nav>
+      {/* Overview Stats */}
+      <div className="stats-grid">
+        <div className="stat-card" style={{ background: 'linear-gradient(135deg, #4b9bfdff 0%, #3182ce 100%)' }}>
+          <h3>Publication Span</h3>
+          <div className="stat-value" style={{ fontSize: '1.5rem' }}>
+            {analytics.year_stats?.earliest_year} - {analytics.year_stats?.latest_year}
+          </div>
+          <p style={{ marginTop: '0.5rem', fontSize: '0.9rem', opacity: 0.9 }}>
+            {analytics.year_stats?.latest_year - analytics.year_stats?.earliest_year} years
+          </p>
+        </div>
+        <div className="stat-card" style={{ background: 'linear-gradient(135deg, #4b9bfdff 0%, #3182ce 100%)' }}>
+          <h3>Active Years</h3>
+          <div className="stat-value">{analytics.year_stats?.unique_years}</div>
+          <p style={{ marginTop: '0.5rem', fontSize: '0.9rem', opacity: 0.9 }}>
+            Years with publications
+          </p>
+        </div>
+        <div className="stat-card" style={{ background: 'linear-gradient(135deg, #4b9bfdff 0%, #3182ce 100%)' }}>
+          <h3>Total Analyzed</h3>
+          <div className="stat-value">{analytics.year_stats?.total_books?.toLocaleString()}</div>
+          <p style={{ marginTop: '0.5rem', fontSize: '0.9rem', opacity: 0.9 }}>
+            Books with year data
+          </p>
+        </div>
+        <div className="stat-card" style={{ background: 'linear-gradient(135deg, #4b9bfdff 0%, #3182ce 100%)' }}>
+          <h3>Peak Decade</h3>
+          <div className="stat-value" style={{ fontSize: '1.8rem' }}>
+            {analytics.by_decade.reduce((max, d) => 
+              d.count > max.count ? d : max
+            ).decade}s
+          </div>
+          <p style={{ marginTop: '0.5rem', fontSize: '0.9rem', opacity: 0.9 }}>
+            {analytics.by_decade.reduce((max, d) => 
+              d.count > max.count ? d : max
+            ).count.toLocaleString()} books
+          </p>
+        </div>
+      </div>
 
-      {activeView === 'search' && (
-        <div>
-          <div className="search-form" style={{ gridTemplateColumns: '1fr auto', marginBottom: '2rem' }}>
-            <div className="form-group">
-              <label>Author Name</label>
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="e.g., Tolkien, Rowling, King..."
-                onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-              />
+      {/* Publications by Decade - Bar Chart */}
+      <div style={{ marginTop: '3rem' }}>
+        <h3 style={{ marginBottom: '1.5rem', color: '#2d3748' }}>
+          📈 Publications Over Time (By Decade)
+        </h3>
+        <div style={{
+          background: 'white',
+          border: '2px solid #e2e8f0',
+          borderRadius: '12px',
+          padding: '2rem'
+        }}>
+          {analytics.by_decade.map(decade => {
+            const percentage = (decade.count / maxDecadeCount) * 100;
+            return (
+              <div key={decade.decade} style={{ marginBottom: '1.5rem' }}>
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  marginBottom: '0.5rem',
+                  fontSize: '0.95rem',
+                  fontWeight: '600',
+                  color: '#2d3748'
+                }}>
+                  <span>{decade.decade}s</span>
+                  <span>{decade.count.toLocaleString()} books</span>
+                </div>
+                <div style={{
+                  background: '#e2e8f0',
+                  height: '32px',
+                  borderRadius: '8px',
+                  overflow: 'hidden',
+                  position: 'relative'
+                }}>
+                  <div style={{
+                    background: 'linear-gradient(135deg, #4b9bfdff 0%, #3182ce 100%)',
+                    height: '100%',
+                    width: `${percentage}%`,
+                    transition: 'width 0.5s ease',
+                    display: 'flex',
+                    alignItems: 'center',
+                    paddingLeft: '1rem',
+                    color: 'white',
+                    fontSize: '0.85rem',
+                    fontWeight: '600'
+                  }}>
+                    {percentage > 15 && `${percentage.toFixed(0)}%`}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Key Insights */}
+      <div style={{ marginTop: '3rem' }}>
+        <h3 style={{ marginBottom: '1.5rem', color: '#2d3748' }}>
+          💡 Key Insights
+        </h3>
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+          gap: '1rem'
+        }}>
+          <div style={{
+            background: 'linear-gradient(135deg, #4b9bfdff 0%, #3182ce 100%)',
+            color: 'white',
+            padding: '1.5rem',
+            borderRadius: '12px'
+          }}>
+            <h4 style={{ fontSize: '1rem', marginBottom: '0.5rem', opacity: 0.9 }}>
+              Peak Publishing Decade
+            </h4>
+            <div style={{ fontSize: '2rem', fontWeight: '700' }}>
+              {analytics.by_decade.reduce((max, d) => 
+                d.count > max.count ? d : max
+              ).decade}s
             </div>
-            <div className="form-group" style={{ justifyContent: 'flex-end' }}>
-              <label>&nbsp;</label>
-              <button 
-                className="btn btn-primary" 
-                onClick={handleSearch}
-                disabled={loading || !searchQuery.trim()}
-              >
-                {loading ? 'Searching...' : 'Search'}
-              </button>
-            </div>
+            <p style={{ marginTop: '0.5rem', fontSize: '0.9rem', opacity: 0.9 }}>
+              {analytics.by_decade.reduce((max, d) => 
+                d.count > max.count ? d : max
+              ).count.toLocaleString()} books published
+            </p>
           </div>
 
-          {loading ? (
-            <div className="loading">
-              <div className="spinner"></div>
-              <p>Searching authors...</p>
+          <div style={{
+            background: 'linear-gradient(135deg, #4b9bfdff 0%, #2c5aa0 100%)',
+            color: 'white',
+            padding: '1.5rem',
+            borderRadius: '12px'
+          }}>
+            <h4 style={{ fontSize: '1rem', marginBottom: '0.5rem', opacity: 0.9 }}>
+              Publishing Explosion
+            </h4>
+            <div style={{ fontSize: '2rem', fontWeight: '700' }}>
+              26x Growth
             </div>
-          ) : searchResults.length > 0 ? (
-            <div>
-              <div className="results-header">
-                <div className="results-count">
-                  {searchResults.length} author{searchResults.length !== 1 ? 's' : ''} found
-                </div>
-              </div>
+            <p style={{ marginTop: '0.5rem', fontSize: '0.9rem', opacity: 0.9 }}>
+              From 1900s (655K) to 2010s (11.5M)
+            </p>
+          </div>
 
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Author</th>
-                    <th>Works</th>
-                    <th>Editions</th>
-                    <th>Birth Year</th>
-                    <th>Death Year</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {searchResults.map((author) => (
-                    <tr key={author.author_id}>
-                      <td><strong>{author.name}</strong></td>
-                      <td>{author.work_count}</td>
-                      <td>{author.edition_count}</td>
-                      <td>{author.birth_date || '-'}</td>
-                      <td>{author.death_date || '-'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          <div style={{
+            background: 'linear-gradient(135deg, #4b9bfdff 0%, #1e40af 100%)',
+            color: 'white',
+            padding: '1.5rem',
+            borderRadius: '12px'
+          }}>
+            <h4 style={{ fontSize: '1rem', marginBottom: '0.5rem', opacity: 0.9 }}>
+              Time Span
+            </h4>
+            <div style={{ fontSize: '2rem', fontWeight: '700' }}>
+              {analytics.year_stats?.unique_years} Years
             </div>
-          ) : searchQuery && !loading ? (
-            <div className="empty-state">
-              <div className="empty-state-icon">🔍</div>
-              <p>No authors found matching "{searchQuery}"</p>
-            </div>
-          ) : null}
+            <p style={{ marginTop: '0.5rem', fontSize: '0.9rem', opacity: 0.9 }}>
+              From {analytics.year_stats?.earliest_year} to {analytics.year_stats?.latest_year}
+            </p>
+          </div>
         </div>
-      )}
-
-      {activeView === 'prolific' && (
-        <div>
-          <p style={{ marginBottom: '1rem', color: '#718096' }}>
-            Authors ranked by number of works in our database
-          </p>
-
-          {loading ? (
-            <div className="loading">
-              <div className="spinner"></div>
-              <p>Loading prolific authors...</p>
-            </div>
-          ) : prolificAuthors.length > 0 ? (
-            <div>
-              <div className="stats-grid" style={{ marginBottom: '2rem' }}>
-                <div className="stat-card">
-                  <h3>Total Authors</h3>
-                  <div className="stat-value">{prolificAuthors.length}</div>
-                </div>
-                <div className="stat-card">
-                  <h3>Most Productive</h3>
-                  <div className="stat-value" style={{ fontSize: '1.2rem' }}>
-                    {prolificAuthors[0]?.name}
-                  </div>
-                </div>
-                <div className="stat-card">
-                  <h3>Their Works</h3>
-                  <div className="stat-value">{prolificAuthors[0]?.work_count}</div>
-                </div>
-              </div>
-
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Rank</th>
-                    <th>Author</th>
-                    <th>Works</th>
-                    <th>Editions</th>
-                    <th>Active Years</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {prolificAuthors.map((author, index) => (
-                    <tr key={author.author_id}>
-                      <td><strong>#{index + 1}</strong></td>
-                      <td>{author.name}</td>
-                      <td>{author.work_count}</td>
-                      <td>{author.edition_count}</td>
-                      <td>{author.active_years || '-'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="empty-state">
-              <div className="empty-state-icon">📚</div>
-              <p>No author data available</p>
-            </div>
-          )}
-        </div>
-      )}
-
-      {activeView === 'collaborative' && (
-        <div>
-          <p style={{ marginBottom: '1rem', color: '#718096' }}>
-            Books written by multiple authors
-          </p>
-
-          {loading ? (
-            <div className="loading">
-              <div className="spinner"></div>
-              <p>Finding collaborative works...</p>
-            </div>
-          ) : collaborativeWorks.length > 0 ? (
-            <div>
-              <div className="stats-grid" style={{ marginBottom: '2rem' }}>
-                <div className="stat-card">
-                  <h3>Collaborative Works</h3>
-                  <div className="stat-value">{collaborativeWorks.length}</div>
-                </div>
-                <div className="stat-card">
-                  <h3>Most Coauthors</h3>
-                  <div className="stat-value">
-                    {Math.max(...collaborativeWorks.map(w => w.author_count))}
-                  </div>
-                </div>
-              </div>
-
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Work Title</th>
-                    <th>Authors</th>
-                    <th>Author Count</th>
-                    <th>First Published</th>
-                    <th>Editions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {collaborativeWorks.map((work, index) => (
-                    <tr key={index}>
-                      <td><strong>{work.title}</strong></td>
-                      <td>{work.authors}</td>
-                      <td>{work.author_count}</td>
-                      <td>{work.first_published || 'Unknown'}</td>
-                      <td>{work.edition_count || 0}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="empty-state">
-              <div className="empty-state-icon">🤝</div>
-              <p>No collaborative works found in current dataset</p>
-            </div>
-          )}
-        </div>
-      )}
+      </div>
     </div>
   );
 }
 
-export default AuthorTab;
+export default AnalyticsTab;

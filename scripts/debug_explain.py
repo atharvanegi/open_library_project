@@ -1,39 +1,54 @@
-#!/usr/bin/env python3
+import json
 import psycopg2
-import psycopg2.extras
 
-DB_CONFIG = {
-    'dbname': 'openlibrary',
-    'user': 'atharvanegi',
-    'host': 'localhost'
-}
+conn = psycopg2.connect(dbname='openlibrary', user='atharvanegi', host='localhost')
+cur = conn.cursor()
 
-conn = psycopg2.connect(**DB_CONFIG)
-cursor = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+works_file = '/Users/atharvanegi/Downloads/ol_dump_works_2025-09-30.txt'
 
-# Test 1: Simple query
-print("Test 1: Simple COUNT")
-cursor.execute("SELECT COUNT(*) as count FROM edition")
-print(cursor.fetchone())
+batch = []
+line_num = 0
+sample_work_ids = []
 
-# Test 2: EXPLAIN without JSON
-print("\nTest 2: EXPLAIN (text format)")
-cursor.execute("EXPLAIN SELECT * FROM edition LIMIT 1")
-for row in cursor.fetchall():
-    print(row)
+with open(works_file, 'r', encoding='utf-8') as f:
+    for line in f:
+        line_num += 1
+        if line_num > 1000:
+            break
+        
+        try:
+            parts = line.strip().split('\t')
+            if len(parts) < 5 or parts[0] != '/type/work':
+                continue
+            
+            data = json.loads(parts[4])
+            work_id = parts[1]
+            
+            if len(sample_work_ids) < 5:
+                sample_work_ids.append(work_id)
+            
+            if 'authors' not in data:
+                continue
+            
+            for idx, author_entry in enumerate(data['authors']):
+                if isinstance(author_entry, dict) and 'author' in author_entry:
+                    author_ref = author_entry['author']
+                    
+                    if isinstance(author_ref, dict) and 'key' in author_ref:
+                        author_key = author_ref['key']
+                        
+                        batch.append((work_id, 999, idx + 1)) 
+                        
+        except:
+            continue
 
-# Test 3: EXPLAIN with JSON
-print("\nTest 3: EXPLAIN with JSON format")
-try:
-    cursor.execute("EXPLAIN (ANALYZE, FORMAT JSON) SELECT * FROM edition LIMIT 1")
-    result = cursor.fetchone()
-    print(f"Result type: {type(result)}")
-    print(f"Result: {result}")
-    if result:
-        print(f"First element type: {type(result[0])}")
-        print(f"First element: {result[0]}")
-except Exception as e:
-    print(f"ERROR: {e}")
+for wid in sample_work_ids:
+    print(f"  '{wid}'")
 
-cursor.close()
+for wid in sample_work_ids[:3]:
+    cur.execute("SELECT COUNT(*) FROM work WHERE work_id = %s", [wid])
+    count = cur.fetchone()[0]
+    print(f"  '{wid}': {count} matches")
+
+cur.close()
 conn.close()

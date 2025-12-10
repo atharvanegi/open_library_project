@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 
-const API_BASE = 'http://localhost:5001/api';
+const API_BASE = 'http://136.112.125.182:5001/api';
 
 function ISBNTab() {
   const [isbn, setIsbn] = useState('');
@@ -36,7 +36,7 @@ function ISBNTab() {
 
   return (
     <div className="tab-content">
-      <h2>📖 ISBN Lookup</h2>
+      <h2>ISBN Lookup</h2>
       <p style={{ marginBottom: '1.5rem', color: '#718096' }}>
         Enter an ISBN to find the book and see all editions of the same work
       </p>

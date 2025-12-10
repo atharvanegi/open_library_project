@@ -12,39 +12,38 @@ function App() {
   return (
     <div className="App">
       <header className="App-header">
-        <h1>📚 Open Library Edition Discovery</h1>
-        <p className="subtitle">Search, Analyze, and Explore 10,000+ Book Editions</p>
+        <h1>Open Library Edition Discovery</h1>
         
         <nav className="tab-nav">
           <button 
             className={activeTab === 'search' ? 'active' : ''}
             onClick={() => setActiveTab('search')}
           >
-            🔍 Search
+            Search
           </button>
           <button 
             className={activeTab === 'isbn' ? 'active' : ''}
             onClick={() => setActiveTab('isbn')}
           >
-            📖 ISBN
+            ISBN
           </button>
           <button 
             className={activeTab === 'analytics' ? 'active' : ''}
             onClick={() => setActiveTab('analytics')}
           >
-            📊 Analytics
+            Analytics
           </button>
           <button 
             className={activeTab === 'authors' ? 'active' : ''}
             onClick={() => setActiveTab('authors')}
           >
-            👤 Authors
+            Authors
           </button>
           <button 
             className={activeTab === 'community' ? 'active' : ''}
             onClick={() => setActiveTab('community')}
           >
-            📚 Community
+            Community
           </button>
         </nav>
       </header>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
-const API_BASE = 'http://localhost:5001/api';
+const API_BASE = 'http://136.112.125.182:5001/api';
 
 function CommunityTab() {
   const [activeView, setActiveView] = useState('trending');
@@ -68,7 +68,7 @@ function CommunityTab() {
           onClick={() => setActiveView('trending')}
           style={{
             padding: '0.75rem 1.5rem',
-            background: activeView === 'trending' ? '#667eea' : '#e2e8f0',
+            background: activeView === 'trending' ? 'linear-gradient(135deg, #4299e1 0%, #3182ce 100%)' : '#e2e8f0',
             color: activeView === 'trending' ? 'white' : '#4a5568',
             border: 'none',
             borderRadius: '8px',
@@ -77,14 +77,14 @@ function CommunityTab() {
             fontWeight: '600'
           }}
         >
-          Trending Books
+          🔥 Trending Books
         </button>
         <button 
           className={activeView === 'underrated' ? 'active' : ''}
           onClick={() => setActiveView('underrated')}
           style={{
             padding: '0.75rem 1.5rem',
-            background: activeView === 'underrated' ? '#667eea' : '#e2e8f0',
+            background: activeView === 'underrated' ? 'linear-gradient(135deg, #4299e1 0%, #3182ce 100%)' : '#e2e8f0',
             color: activeView === 'underrated' ? 'white' : '#4a5568',
             border: 'none',
             borderRadius: '8px',
@@ -93,14 +93,14 @@ function CommunityTab() {
             fontWeight: '600'
           }}
         >
-          Underrated Gems
+          💎 Underrated Gems
         </button>
         <button 
           className={activeView === 'stats' ? 'active' : ''}
           onClick={() => setActiveView('stats')}
           style={{
             padding: '0.75rem 1.5rem',
-            background: activeView === 'stats' ? '#667eea' : '#e2e8f0',
+            background: activeView === 'stats' ? 'linear-gradient(135deg, #4299e1 0%, #3182ce 100%)' : '#e2e8f0',
             color: activeView === 'stats' ? 'white' : '#4a5568',
             border: 'none',
             borderRadius: '8px',
@@ -108,7 +108,7 @@ function CommunityTab() {
             fontWeight: '600'
           }}
         >
-          Community Stats
+          📊 Community Stats
         </button>
       </nav>
 
@@ -164,12 +164,13 @@ function CommunityTab() {
           ) : trending.length > 0 ? (
             <table className="data-table">
               <thead>
-                <tr>
+                <tr style={{ background: 'linear-gradient(135deg, #4299e1 0%, #3182ce 100%)' }}>
                   <th>Rank</th>
                   <th>Title</th>
                   <th>Additions</th>
                   <th>Avg Rating</th>
                   <th>Ratings</th>
+                  <th>Reads</th>
                 </tr>
               </thead>
               <tbody>
@@ -177,7 +178,7 @@ function CommunityTab() {
                   <tr key={item.work_id}>
                     <td><strong>#{index + 1}</strong></td>
                     <td>{item.title || item.work_id}</td>
-                    <td>{item.add_count?.toLocaleString()}</td>
+                    <td>{item.additions?.toLocaleString()}</td>
                     <td>
                       {item.avg_rating ? (
                         <span>
@@ -188,6 +189,7 @@ function CommunityTab() {
                       )}
                     </td>
                     <td>{item.rating_count || 0}</td>
+                    <td>{item.reads || 0}</td>
                   </tr>
                 ))}
               </tbody>
@@ -203,7 +205,7 @@ function CommunityTab() {
 
       {activeView === 'underrated' && (
         <div>
-          <p style={{ marginBottom: '1rem', color: '#718096' }}>
+          <p style={{ marginBottom: '1.5rem', color: '#718096', fontSize: '1rem' }}>
             High-rated books with fewer than 50 reads - hidden gems!
           </p>
 
@@ -213,70 +215,36 @@ function CommunityTab() {
               <p>Finding underrated gems...</p>
             </div>
           ) : underrated.length > 0 ? (
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-              gap: '1.5rem'
-            }}>
-              {underrated.map((book) => (
-                <div
-                  key={book.work_id}
-                  style={{
-                    background: 'white',
-                    border: '2px solid #e2e8f0',
-                    borderRadius: '12px',
-                    padding: '1.5rem',
-                    transition: 'all 0.3s ease'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.borderColor = '#667eea';
-                    e.currentTarget.style.boxShadow = '0 4px 12px rgba(102, 126, 234, 0.15)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.borderColor = '#e2e8f0';
-                    e.currentTarget.style.boxShadow = 'none';
-                  }}
-                >
-                  <h4 style={{ 
-                    color: '#2d3748', 
-                    marginBottom: '1rem',
-                    fontSize: '1.1rem',
-                    lineHeight: '1.4',
-                    minHeight: '3rem'
-                  }}>
-                    {book.title || book.work_id}
-                  </h4>
-                  
-                  <div style={{ 
-                    fontSize: '2rem', 
-                    fontWeight: '700',
-                    color: '#667eea',
-                    marginBottom: '0.5rem'
-                  }}>
-                    {Number(book.avg_rating).toFixed(1)} ⭐
-                  </div>
-                  <div style={{ fontSize: '0.9rem', color: '#718096', marginBottom: '1rem' }}>
-                    average rating
-                  </div>
-
-                  <div style={{
-                    paddingTop: '1rem',
-                    borderTop: '1px solid #e2e8f0',
-                    fontSize: '0.85rem',
-                    color: '#718096'
-                  }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
-                      <span>Ratings:</span>
-                      <strong>{book.rating_count}</strong>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span>Reads:</span>
-                      <strong>{book.read_count}</strong>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <table className="data-table">
+              <thead>
+                <tr style={{ background: 'linear-gradient(135deg, #4299e1 0%, #3182ce 100%)' }}>
+                  <th>Rank</th>
+                  <th>Title</th>
+                  <th>Avg Rating</th>
+                  <th>Total Ratings</th>
+                  <th>Reads</th>
+                </tr>
+              </thead>
+              <tbody>
+                {underrated.map((book, index) => (
+                  <tr key={book.work_id}>
+                    <td><strong>#{index + 1}</strong></td>
+                    <td style={{ maxWidth: '400px' }}>{book.title || book.work_id}</td>
+                    <td>
+                      <span style={{ 
+                        fontSize: '1.1rem', 
+                        fontWeight: '700', 
+                        color: '#4299e1' 
+                      }}>
+                        {Number(book.avg_rating).toFixed(1)} ⭐
+                      </span>
+                    </td>
+                    <td>{book.rating_count}</td>
+                    <td>{book.reads || 0}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           ) : (
             <div className="empty-state">
               <div className="empty-state-icon">💎</div>
@@ -296,51 +264,23 @@ function CommunityTab() {
           ) : communityStats ? (
             <div>
               <div className="stats-grid">
-                <div className="stat-card">
+                <div className="stat-card" style={{ background: 'linear-gradient(135deg, #4299e1ff 0%, #3182ce 100%)' }}>
                   <h3>Total Ratings</h3>
                   <div className="stat-value">{communityStats.overall?.total_ratings?.toLocaleString()}</div>
                 </div>
-                <div className="stat-card">
+                <div className="stat-card" style={{ background: 'linear-gradient(135deg, #48bb78 0%, #38a169 100%)' }}>
                   <h3>Total Reading Logs</h3>
                   <div className="stat-value">{communityStats.overall?.total_logs?.toLocaleString()}</div>
                 </div>
-                <div className="stat-card">
+                <div className="stat-card" style={{ background: 'linear-gradient(135deg, #ed8936 0%, #dd6b20 100%)' }}>
                   <h3>Rated Works</h3>
                   <div className="stat-value">{communityStats.overall?.rated_works?.toLocaleString()}</div>
                 </div>
-                <div className="stat-card">
+                <div className="stat-card" style={{ background: 'linear-gradient(135deg, #9f7aea 0%, #805ad5 100%)' }}>
                   <h3>Global Avg Rating</h3>
                   <div className="stat-value">{communityStats.overall?.global_avg_rating}</div>
                 </div>
               </div>
-
-              {communityStats.top_publishers && communityStats.top_publishers.length > 0 && (
-                <div style={{ marginTop: '2rem' }}>
-                  <h3 style={{ marginBottom: '1rem', color: '#2d3748' }}>
-                    🏆 Top Rated Publishers
-                  </h3>
-                  <table className="data-table">
-                    <thead>
-                      <tr>
-                        <th>Rank</th>
-                        <th>Publisher</th>
-                        <th>Avg Rating</th>
-                        <th>Total Ratings</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {communityStats.top_publishers.map((pub, index) => (
-                        <tr key={index}>
-                          <td><strong>#{index + 1}</strong></td>
-                          <td>{pub.publisher}</td>
-                          <td>{Number(pub.avg_rating).toFixed(2)} ⭐</td>
-                          <td>{pub.rating_count}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
             </div>
           ) : (
             <div className="error-message">Failed to load community statistics</div>

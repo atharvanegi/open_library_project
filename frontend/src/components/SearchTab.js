@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 
-const API_BASE = 'http://localhost:5001/api';
+const API_BASE = 'http://136.112.125.182:5001/api';
 
 function SearchTab() {
   const [filters, setFilters] = useState({
@@ -94,16 +94,7 @@ function SearchTab() {
           />
         </div>
         
-        <div className="form-group">
-          <label>Format</label>
-          <select name="format" value={filters.format} onChange={handleInputChange}>
-            <option value="">All Formats</option>
-            <option value="Paperback">Paperback</option>
-            <option value="Hardcover">Hardcover</option>
-            <option value="Mass Market Paperback">Mass Market Paperback</option>
-            <option value="Audio CD">Audio CD</option>
-          </select>
-        </div>
+        
       </div>
       
       <button 

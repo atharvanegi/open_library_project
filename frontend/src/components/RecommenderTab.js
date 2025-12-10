@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 
-const API_BASE = 'http://localhost:5001/api';
+const API_BASE = 'http://136.112.125.182:5001/api';
 
 function RecommenderTab() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -313,7 +313,7 @@ function RecommenderTab() {
                     background: '#f0f4ff',
                     borderRadius: '6px',
                     fontSize: '0.8rem',
-                    color: '#667eea',
+                    color: '#4299e1ff',
                     textAlign: 'center'
                   }}>
                     {rec.publishers && selectedBook.publishers && 
