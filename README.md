@@ -318,7 +318,7 @@ wget https://openlibrary.org/data/ol_dump_reading-log_latest.txt.gz
 gunzip *.gz
 ```
 
-**Alternative:** Use provided subset files in `data/` for quick testing (10K records).
+**Alternative:** Use provided subset files in https://emory-my.sharepoint.com/personal/lpanch2_emory_edu/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Flpanch2%5Femory%5Fedu%2FDocuments%2FDocuments%2FEmory%20Research%2FDataBase%2Fproject%2Fsubset&viewid=382c8bc4%2D976a%2D4be8%2Daa16%2D807bf20f61e9&ga=1 for quick testing (10K records).
 
 ---
 
