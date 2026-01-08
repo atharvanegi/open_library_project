@@ -362,8 +362,8 @@ This project was developed for CS 554 Database Systems at Emory University (Fall
 ## Team
 
 **Atharva Negi** 
-
 **Lovely Yeswanth Panchumarthi**  
+
 ---
 
 ## License
