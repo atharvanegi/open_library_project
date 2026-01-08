@@ -374,7 +374,7 @@ Dataset from [Open Library](https://openlibrary.org/) under Open Data Commons.
 
 ---
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - **Open Library** for providing the dataset
 - **Emory University CS 554** course staff
@@ -382,12 +382,19 @@ Dataset from [Open Library](https://openlibrary.org/) under Open Data Commons.
 
 ---
 
-## 📞 Contact
+## Contact
 
 For questions about this project:
 - **GitHub Issues:** https://github.com/atharvanegi/openlibrary-edition-discovery/issues
 - **Live Demo:** http://136.112.125.182:3000
 
 ---
+## Project Proposal
+
+https://drive.google.com/file/d/1ppuCHvsiCSD1Lwwd43NmaSVvO0bTqYgl/view?usp=sharing
+
+## Project Report
+
+https://drive.google.com/file/d/12lva_PizPQBUL2vCAYtmaFJ_k5ZWpNp_/view?usp=sharing
 
 **⭐ If you find this project interesting, please star the repository!**
